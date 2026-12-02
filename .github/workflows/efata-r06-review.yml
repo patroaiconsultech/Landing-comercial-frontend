@@ -13,6 +13,9 @@ permissions:
 
 jobs:
   validate-r06:
+    # This narrow R06 diff gate cannot assess an integrated R11 release.
+    # R11 performs the broader regression, security and Docker checks instead.
+    if: github.event_name != 'pull_request' || github.head_ref == 'feat/efata-r06-institucional-20261202'
     name: R06 static contracts and local Docker build
     runs-on: ubuntu-latest
     timeout-minutes: 20
