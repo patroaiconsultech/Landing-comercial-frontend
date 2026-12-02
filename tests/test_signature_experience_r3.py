@@ -17,4 +17,4 @@ def test_readonly_shortcut_and_translations():
 def test_original_agent_and_founder_present():
     assert 'id="pa-consent"' in HTML and 'id="pa-send"' in HTML
     assert 'Daniel Graebin' in HTML and 'Daniel Gomes' not in HTML
-    assert 'content="noindex, nofollow" name="robots"' in HTML
+    assert 'content="index, follow, max-image-preview:large" name="robots"' in HTML
