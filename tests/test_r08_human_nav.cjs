@@ -36,5 +36,5 @@ test('R08 preserves R07 visuals and core commercial interaction points',()=>{
  assert.match(html,/id="signature-agent-card"/);
  assert.match(html,/id="patroai-public-agent-js"/);
  assert.match(html,/href="#talentos" data-r4-text="nav"/);
- assert.match(html,/content="noindex, nofollow"/);
+ assert.match(html,/content="index, follow, max-image-preview:large"/);
 });
