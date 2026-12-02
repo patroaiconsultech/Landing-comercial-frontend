@@ -33,4 +33,6 @@ COPY r09-governance-card.webp /usr/share/nginx/html/r09-governance-card.webp
 COPY r09-governance-card-640.webp /usr/share/nginx/html/r09-governance-card-640.webp
 COPY r10-ceoaas-leadership.webp /usr/share/nginx/html/r10-ceoaas-leadership.webp
 COPY r10-ceoaas-leadership-640.webp /usr/share/nginx/html/r10-ceoaas-leadership-640.webp
+COPY robots.txt /usr/share/nginx/html/robots.txt
+COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
 EXPOSE 8080
