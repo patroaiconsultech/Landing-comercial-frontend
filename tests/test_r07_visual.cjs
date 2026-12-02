@@ -24,7 +24,7 @@ test('R07 conserves content, conversion and agent integrations',()=>{
   assert.match(html,/href="#contato"/);
   assert.match(html,/<script defer src="handoff-ui.js">/);
   assert.match(html,/<script defer src="diagnosis-ui.js">/);
-  assert.match(html,/content="noindex, nofollow"/); // R07 staging; SEO release requires separate approval
+  assert.match(html,/content="index, follow, max-image-preview:large"/); // R11 release metadata; staging robots header remains noindex
 });
 test('R07 editorial copy and visuals retain safe compliance wording',()=>{
   assert.doesNotMatch(html,/PatrioAI/);
