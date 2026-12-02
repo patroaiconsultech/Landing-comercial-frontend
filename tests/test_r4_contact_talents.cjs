@@ -18,7 +18,7 @@ test('all three manual journeys visible; every live link is the existing officia
    assert.doesNotMatch(group,/type="file"|<form\b|name=|(?:https:\/\/wa\.me\/5551989697605\?)/);
  }
  assert.equal((html.match(/<form\b/gi)||[]).length,0);
- assert.match(html, /content="noindex, nofollow"/);
+ assert.match(html, /content="index, follow, max-image-preview:large"/);
  assert.doesNotMatch(js,/\bfetch\s*\(|XMLHttpRequest|localStorage|sessionStorage|sendBeacon|window\.open|innerHTML/);
 });
 test('translation keys complete; locale and clipboard behavior, no implicit copy',async()=>{
