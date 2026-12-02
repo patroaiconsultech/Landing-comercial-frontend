@@ -53,7 +53,7 @@ def test_agent_guard_and_preserved_search_gate():
     assert "send.click" not in section and "submit(" not in section
     assert "fetch(" not in section and "localStorage" not in section
     assert "pa-consent" not in section
-    assert 'content="noindex, nofollow" name="robots"' in HTML
+    assert 'content="index, follow, max-image-preview:large" name="robots"' in HTML
     assert 'Daniel Graebin' in HTML
     assert 'Daniel Gomes' not in HTML
     assert 'id="pa-consent"' in HTML
