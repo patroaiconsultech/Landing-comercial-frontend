@@ -28,7 +28,8 @@ def test_responsive_images_and_build_inclusion():
             assert f"COPY {asset} /usr/share/nginx/html/{asset}" in docker
             assert f'"{asset}"' in seo
             assert digest(p)==manifest[asset]
-        assert f'srcset="signature-{key}-640.webp 640w, signature-{key}.webp 1280w"' in HTML
+        current_key = {"ceo": "r10-ceoaas-leadership", "governance": "r09-governance-card"}.get(key, "signature-"+key)
+        assert f'srcset="{current_key}-640.webp 640w, {current_key}.webp 1280w"' in HTML
     assert len({digest(ROOT/f"signature-{key}.webp") for key in KEYS})==6
 
 def test_six_panels_and_three_languages():
