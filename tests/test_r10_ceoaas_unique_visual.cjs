@@ -26,5 +26,5 @@ test('R10 maintains R09 governance, R07 eFATA and conversion',()=>{
  for(const id of ['signature-solutions','signature-command','efata-777','governanca','contato','signature-agent-card','venture-studio']){
    assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1,id);
  }
- assert.match(html,/href="#contato"/);assert.match(html,/content="noindex, nofollow"/);
+ assert.match(html,/href="#contato"/);assert.match(html,/content="index, follow, max-image-preview:large"/);
 });
