@@ -29,4 +29,6 @@ COPY signature-hero-atmosphere.webp /usr/share/nginx/html/signature-hero-atmosph
 COPY r07-efata-orchestration.svg /usr/share/nginx/html/r07-efata-orchestration.svg
 COPY r07-governance.svg /usr/share/nginx/html/r07-governance.svg
 COPY r08-executive-boardroom.webp /usr/share/nginx/html/r08-executive-boardroom.webp
+COPY r09-governance-card.webp /usr/share/nginx/html/r09-governance-card.webp
+COPY r09-governance-card-640.webp /usr/share/nginx/html/r09-governance-card-640.webp
 EXPOSE 8080
