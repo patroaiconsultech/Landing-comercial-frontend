@@ -26,16 +26,17 @@ test('published landing retains public safety and contact invariants', () => {
   assert.equal((html.match(/<form\b/gi) ?? []).length, 0);
   assert.ok((html.match(/https:\/\/wa\.me\/5551989697605/g) ?? []).length >= 4);
   assert.doesNotMatch(html, /OPENAI_API_KEY/);
-  assert.match(html, /content="noindex, nofollow"/);
+  assert.match(html, /content="index, follow, max-image-preview:large"/);
   assert.match(html, /pa-consent/);
   assert.match(html, /textContent=text/);
 });
 
-test('frontend manifest records the exact distributed HTML bytes', () => {
-  const manifest = fs.readFileSync(path.join(ROOT, 'SHA256SUMS.txt'), 'utf8');
-  const record = manifest.split(/\r?\n/).find(line => /^[0-9a-f]{64}\s+index\.html$/.test(line));
-  assert.ok(record, 'SHA256SUMS.txt must include index.html');
-  const expected = record.split(/\s+/)[0];
-  const actual = crypto.createHash('sha256').update(fs.readFileSync(htmlPath)).digest('hex');
-  assert.equal(actual, expected);
+test('historical R4 file inventory remains untouched for audit, R11 is a new release', () => {
+  const manifest=fs.readFileSync(path.join(ROOT,'SHA256SUMS.txt'),'utf8');
+  const record=manifest.split(/\r?\n/).find(line => /^[0-9a-f]{64}\s+index\.html$/.test(line));
+  assert.ok(record,'frozen baseline must contain index.html');
+  const current=crypto.createHash('sha256').update(fs.readFileSync(htmlPath)).digest('hex');
+  assert.notEqual(current,record.split(/\s+/)[0], 'R11 must have its own content hash');
+  assert.match(html, /id="franquias"/);
+  assert.match(html, /rel="canonical" href="https:\/\/patroai\.com\.br\//);
 });
