@@ -23,7 +23,7 @@ def test_build_seo_gate_and_metadata():
         html = (out / "index.html").read_text(encoding="utf-8")
         assert '<link rel="canonical" href="https://example.org/"/>' in html
         assert 'content="index, follow, max-image-preview:large"' in html
-        assert 'https://example.org/patroai-inteligencia-negocios.webp' in html
+        assert 'https://example.org/signature-hero-atmosphere.webp' in html
         assert 'https://example.org/sitemap.xml' in (out / "robots.txt").read_text()
         assert "https://example.org/" in (out / "sitemap.xml").read_text()
         assert (out / "patroai-intro.mp4").exists()

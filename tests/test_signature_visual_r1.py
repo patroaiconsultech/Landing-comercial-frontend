@@ -16,7 +16,12 @@ def test_signature_assets():
         with Image.open(p) as im:
             assert im.format=="WEBP"
             im.load()
-        assert f'src="{asset}"' in HTML
+        replacement = {
+            "signature-ceo.webp": "r10-ceoaas-leadership.webp",
+            "signature-governance.webp": "r09-governance-card.webp",
+            "signature-command.webp": "r08-executive-boardroom.webp",
+        }.get(asset, asset)
+        assert f'src="{replacement}"' in HTML
         assert f'COPY {asset} /usr/share/nginx/html/{asset}' in docker
         assert f'"{asset}"' in seo
         assert manifest[asset]==hashlib.sha256(p.read_bytes()).hexdigest()
@@ -34,7 +39,7 @@ def test_signature_agent_reuses_guarded_widget():
     assert "open.click()" in section
     assert "fetch(" not in section and "localStorage" not in section
     assert 'id="pa-consent"' in HTML and 'id="pa-send"' in HTML
-    assert 'content="noindex, nofollow" name="robots"' in HTML
+    assert 'content="index, follow, max-image-preview:large" name="robots"' in HTML
     assert 'retrato-fundador-patroai.jpg' in HTML
     assert 'Daniel Graebin' in HTML
     assert 'Daniel Gomes' not in HTML

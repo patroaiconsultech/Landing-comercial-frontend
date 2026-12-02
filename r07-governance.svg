@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="560" viewBox="0 0 1380 560" role="img" aria-labelledby="gtitle">
+<title id="gtitle">Governança empresarial e inteligência artificial responsável</title>
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0a1927"/><stop offset=".5" stop-color="#112d38"/><stop offset="1" stop-color="#071621"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#48afc0"/><stop offset=".5" stop-color="#e0ae69"/><stop offset="1" stop-color="#ffe2a4"/></linearGradient>
+<radialGradient id="f"><stop stop-color="#ddb66e" stop-opacity=".2"/><stop offset="1" stop-color="#ddb66e" stop-opacity="0"/></radialGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1380" height="560" rx="27" fill="url(#g)"/>
+<circle cx="704" cy="284" r="290" fill="url(#f)"/>
+<path d="M60 88h1260M60 474h1260" stroke="#b9a37d" stroke-opacity=".2"/>
+<g fill="none" stroke="#76b8bf" stroke-opacity=".14"><path d="M0 280h1380"/><path d="M690 0v560"/><circle cx="690" cy="278" r="195"/></g>
+<!-- shield -->
+<g transform="translate(520 48)" stroke="url(#edge)" stroke-width="7" fill="#0d2a39"><path d="M170 31 300 83v143c0 113-79 184-130 207C119 410 40 339 40 226V83Z"/></g>
+<g stroke="#ffe0a6" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(520 48)"><path d="m112 225 41 42 91-103"/></g>
+<g stroke="url(#edge)" stroke-width="3" fill="none" opacity=".75"><path d="M560 178H310l-70-60H95"/><path d="M559 355H300l-60 75H92"/><path d="M818 178h250l71-60h149"/><path d="M818 355h250l75 75h146"/></g>
+<g stroke="#e9bd75" stroke-width="3" fill="#112c3b"><circle cx="304" cy="178" r="10"/><circle cx="310" cy="355" r="10"/><circle cx="1067" cy="178" r="10"/><circle cx="1068" cy="355" r="10"/></g>
+<!-- small integrated panels -->
+<g fill="#102e3b" stroke="#c9a26c" stroke-opacity=".55" stroke-width="2">
+<rect x="76" y="63" width="245" height="135" rx="16"/><rect x="76" y="357" width="245" height="135" rx="16"/><rect x="1063" y="63" width="245" height="135" rx="16"/><rect x="1063" y="357" width="245" height="135" rx="16"/>
+</g>
+<g fill="none" stroke="#efc580" stroke-width="4" stroke-linecap="round">
+<g transform="translate(105 99)"><circle cx="23" cy="20" r="17"/><circle cx="73" cy="20" r="17"/><path d="M0 75V62c0-24 45-24 45 0v13M52 75V62c0-24 45-24 45 0v13"/></g>
+<g transform="translate(111 384)"><path d="M0 0h135v72H0zM15 19h55M15 37h92M15 56h81"/></g>
+<g transform="translate(1105 97)"><path d="M50 2 92 18v40c0 28-27 49-42 55C32 103 8 86 8 58V18z"/><path d="M29 54l15 14 25-29"/></g>
+<g transform="translate(1097 389)"><circle cx="20" cy="22" r="12"/><circle cx="103" cy="22" r="12"/><circle cx="61" cy="73" r="12"/><path d="M31 22h60M27 33l27 32M96 33 69 65"/></g>
+</g>
+<g fill="#bad5d7" opacity=".7"><rect x="105" y="178" width="146" height="5" rx="2"/><rect x="105" y="471" width="145" height="5" rx="2"/><rect x="1094" y="178" width="145" height="5" rx="2"/><rect x="1094" y="471" width="144" height="5" rx="2"/></g>
+</svg>

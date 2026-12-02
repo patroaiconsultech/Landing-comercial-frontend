@@ -19,9 +19,9 @@ assert.match(html, /property="og:title"/);
 assert.match(html, /property="og:description"/);
 assert.match(html, /name="twitter:description"/);
 assert.match(html, /"@type":"OfferCatalog"/);
-assert.match(html, /name="robots"[\s\S]*?\/>/); // staging intentionally not indexed
-assert.match(html, /noindex, nofollow/);
-assert.doesNotMatch(html, /rel="canonical"/); // domain has NOT been verified
+assert.match(html, /name="robots"[\s\S]*?\/>/); // production metadata; staging index gate enforced by Nginx host header
+assert.match(html, /index, follow, max-image-preview:large/);
+assert.match(html, /rel="canonical" href="https:\/\/patroai\.com\.br\//); // canonical production domain is verified in Railway
 assert.doesNotMatch(html, /data:video\/mp4;base64,/);
 assert.doesNotMatch(html, /data:audio\/mpeg;base64,/);
 assert.ok(fs.statSync(path.join(root,'index.html')).size < 800*1024, 'HTML should stay lean');

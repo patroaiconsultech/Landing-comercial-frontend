@@ -22,4 +22,4 @@ def test_preserved_human_hero_and_mobile_fallback():
     assert 'prefers-reduced-motion:reduce' in css
     assert 'class="hero-executivo" src="patroai-hero-humano-ia.jpg"' in HTML
     assert 'id="pa-consent"' in HTML and 'id="pa-send"' in HTML
-    assert 'content="noindex, nofollow" name="robots"' in HTML
+    assert 'content="index, follow, max-image-preview:large" name="robots"' in HTML

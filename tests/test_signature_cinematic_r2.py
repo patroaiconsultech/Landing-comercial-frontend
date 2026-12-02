@@ -28,7 +28,8 @@ def test_responsive_images_and_build_inclusion():
             assert f"COPY {asset} /usr/share/nginx/html/{asset}" in docker
             assert f'"{asset}"' in seo
             assert digest(p)==manifest[asset]
-        assert f'srcset="signature-{key}-640.webp 640w, signature-{key}.webp 1280w"' in HTML
+        current_key = {"ceo": "r10-ceoaas-leadership", "governance": "r09-governance-card"}.get(key, "signature-"+key)
+        assert f'srcset="{current_key}-640.webp 640w, {current_key}.webp 1280w"' in HTML
     assert len({digest(ROOT/f"signature-{key}.webp") for key in KEYS})==6
 
 def test_six_panels_and_three_languages():
@@ -53,7 +54,7 @@ def test_agent_guard_and_preserved_search_gate():
     assert "send.click" not in section and "submit(" not in section
     assert "fetch(" not in section and "localStorage" not in section
     assert "pa-consent" not in section
-    assert 'content="noindex, nofollow" name="robots"' in HTML
+    assert 'content="index, follow, max-image-preview:large" name="robots"' in HTML
     assert 'Daniel Graebin' in HTML
     assert 'Daniel Gomes' not in HTML
     assert 'id="pa-consent"' in HTML

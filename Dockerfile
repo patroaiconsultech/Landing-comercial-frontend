@@ -26,4 +26,13 @@ COPY signature-agents-640.webp /usr/share/nginx/html/signature-agents-640.webp
 COPY signature-venture-640.webp /usr/share/nginx/html/signature-venture-640.webp
 COPY signature-governance-640.webp /usr/share/nginx/html/signature-governance-640.webp
 COPY signature-hero-atmosphere.webp /usr/share/nginx/html/signature-hero-atmosphere.webp
+COPY r07-efata-orchestration.svg /usr/share/nginx/html/r07-efata-orchestration.svg
+COPY r07-governance.svg /usr/share/nginx/html/r07-governance.svg
+COPY r08-executive-boardroom.webp /usr/share/nginx/html/r08-executive-boardroom.webp
+COPY r09-governance-card.webp /usr/share/nginx/html/r09-governance-card.webp
+COPY r09-governance-card-640.webp /usr/share/nginx/html/r09-governance-card-640.webp
+COPY r10-ceoaas-leadership.webp /usr/share/nginx/html/r10-ceoaas-leadership.webp
+COPY r10-ceoaas-leadership-640.webp /usr/share/nginx/html/r10-ceoaas-leadership-640.webp
+COPY robots.txt /usr/share/nginx/html/robots.txt
+COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
 EXPOSE 8080

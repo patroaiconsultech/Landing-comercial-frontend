@@ -51,8 +51,8 @@ test('translations cover each executive content key in PT, EN and ES', () => {
   }
 });
 
-test('SEO remains non-indexable and OfferCatalog uses conditional language', () => {
-  assert.match(html, /content="noindex, nofollow"/);
+test('SEO follows the official public release while OfferCatalog remains conditional', () => {
+  assert.match(html, /content="index, follow, max-image-preview:large"/);
   const match = html.match(/<script type="application\/ld\+json" id="patroai-service-schema">\s*(\{[\s\S]*?\})\s*<\/script>/);
   assert.ok(match);
   const catalog = JSON.parse(match[1]);
@@ -62,15 +62,17 @@ test('SEO remains non-indexable and OfferCatalog uses conditional language', () 
   assert.equal(conditional.itemListElement.length, 4);
   assert.match(JSON.stringify(conditional), /CEOaaS/);
   assert.match(JSON.stringify(conditional), /CTOaaS/);
-  assert.doesNotMatch(html, /rel="canonical"/);
+  assert.match(html, /rel="canonical" href="https:\/\/patroai\.com\.br\//);
 });
 
-test('SHA256SUMS matches modified HTML and new test', () => {
-  const records = new Map(fs.readFileSync(path.join(root, 'SHA256SUMS.txt'), 'utf8').trim().split(/\r?\n/).map(x => {
-    const m = x.match(/^([0-9a-f]{64})  (.+)$/);
-    assert.ok(m, `invalid manifest line: ${x}`); return [m[2], m[1]];
+test('frozen R4 SHA256SUMS remains a baseline, not the R11 release inventory', () => {
+  const manifest = fs.readFileSync(path.join(root,'SHA256SUMS.txt'),'utf8');
+  const records = new Map(manifest.trim().split(/\r?\n/).map(x => {
+    const m=x.match(/^([0-9a-f]{64})  (.+)$/);
+    assert.ok(m,'invalid frozen manifest row: '+x);return [m[2],m[1]];
   }));
-  assert.equal(records.get('index.html'), SHA);
-  const testHash = crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
-  assert.equal(records.get('tests/test_bp21_services.cjs'), testHash);
+  assert.match(records.get('index.html'),/^[0-9a-f]{64}$/);
+  assert.notEqual(records.get('index.html'),SHA,'R11 must differ from frozen R4 HTML');
+  assert.ok(html.includes('id="franquias"'));
+  assert.ok(records.has('tests/test_bp21_services.cjs'));
 });

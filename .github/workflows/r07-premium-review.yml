@@ -1,0 +1,50 @@
+name: PATROAI R07 - Premium Visual Review
+
+on:
+  push:
+    branches:
+      - feat/patroai-r07-premium-visual-20261202
+  pull_request:
+    branches:
+      - feat/efata-r06-institucional-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  visual-and-regression:
+    name: R07 visual contracts, business journeys and Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout full history for exact R06 comparison
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run R06 and R07 focused regression tests
+        run: |
+          node --test \
+            tests/test_efata_r06.cjs \
+            tests/test_r07_visual.cjs \
+            tests/test_r4_contact_talents.cjs \
+            tests/test_local_assets.cjs \
+            tests/test_venture_seo.cjs
+      - name: Ensure no unrelated files changed
+        shell: bash
+        run: |
+          git diff --name-only 43e3c8fe23a4920138a0f605fff8fe78385cecb0 -- \
+            ':!index.html' \
+            ':!Dockerfile' \
+            ':!r07-efata-orchestration.svg' \
+            ':!r07-governance.svg' \
+            ':!tests/test_r07_visual.cjs' \
+            ':!.github/workflows/r07-premium-review.yml' \
+            | tee /tmp/unexpected.txt
+          test ! -s /tmp/unexpected.txt
+      - name: Docker build without publishing
+        run: docker build --tag patroai-r07-premium:review .

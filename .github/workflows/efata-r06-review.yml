@@ -1,0 +1,49 @@
+name: PATROAI eFATA R06 - Review and regression
+
+on:
+  push:
+    branches:
+      - feat/efata-r06-institucional-20261202
+  pull_request:
+    branches:
+      - feat/patroai-r4-contact-talents
+
+permissions:
+  contents: read
+
+jobs:
+  validate-r06:
+    # This narrow R06 diff gate cannot assess an integrated R11 release.
+    # R11 performs the broader regression, security and Docker checks instead.
+    if: github.event_name != 'pull_request' || github.head_ref == 'feat/efata-r06-institucional-20261202'
+    name: R06 static contracts and local Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # required to compare against the exact R4 production baseline
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test eFATA R06 and preserved business journeys
+        run: |
+          node --test \
+            tests/test_efata_r06.cjs \
+            tests/test_r4_contact_talents.cjs \
+            tests/test_local_assets.cjs \
+            tests/test_venture_seo.cjs
+      - name: Verify other production files were not modified in this R06 branch
+        shell: bash
+        run: |
+          git diff --name-only 910810bae1027e7db2fdcc5eec9e5cbe7107fc46 -- \
+            ':!index.html' \
+            ':!tests/test_efata_r06.cjs' \
+            ':!.github/workflows/efata-r06-review.yml' \
+            | tee /tmp/unexpected.txt
+          test ! -s /tmp/unexpected.txt
+      - name: Build production Docker image without publishing
+        run: docker build --tag patroai-efata-r06:review .

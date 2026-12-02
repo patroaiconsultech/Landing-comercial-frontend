@@ -1,0 +1,52 @@
+name: PATROAI R08 - Human Centered Premium Review
+
+on:
+  push:
+    branches:
+      - feat/patroai-r08-human-premium-20261202
+  pull_request:
+    branches:
+      - feat/patroai-r07-premium-visual-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  premium-and-regression:
+    name: R08 human visuals, navigation and Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run R06 R07 R08 and sales journey tests
+        run: |
+          node --test \
+            tests/test_efata_r06.cjs \
+            tests/test_r07_visual.cjs \
+            tests/test_r08_human_nav.cjs \
+            tests/test_r4_contact_talents.cjs \
+            tests/test_local_assets.cjs \
+            tests/test_venture_seo.cjs
+      - name: Guard against unrelated file modifications
+        shell: bash
+        run: |
+          git diff --name-only ce0d20aec967ee66bc7536bcb7ca0e31eac3ba5e -- \
+            ':!index.html' \
+            ':!Dockerfile' \
+            ':!r08-executive-boardroom.webp' \
+            ':!tests/test_r08_human_nav.cjs' \
+            ':!tests/test_r07_visual.cjs' \
+            ':!tests/test_efata_r06.cjs' \
+            ':!.github/workflows/r08-premium-review.yml' \
+            | tee /tmp/other-changes.txt
+          test ! -s /tmp/other-changes.txt
+      - name: Build Docker without pushing or deploying
+        run: docker build --tag patroai-r08-premium:review .

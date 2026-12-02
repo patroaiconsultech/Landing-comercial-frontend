@@ -15,6 +15,6 @@ for (const asset of [
 assert.doesNotMatch(html, /<p[^>]*class="p10-legal-note"[^>]*>/);
 assert.match(html, /PATROAI CONSULTECH LTDA/);
 assert.match(html, /45\.860\.926\/0001-95/);
-assert.match(html, /noindex, nofollow/);
-assert.doesNotMatch(html, /rel="canonical"/);
+assert.match(html, /index, follow, max-image-preview:large/);
+assert.match(html, /rel="canonical" href="https:\/\/patroai\.com\.br\//);
 console.log('PASS: local media paths, legal banner absent, company identification and SEO staging gate');

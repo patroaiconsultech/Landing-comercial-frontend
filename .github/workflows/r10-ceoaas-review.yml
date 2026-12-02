@@ -1,0 +1,53 @@
+name: PATROAI R10 - Unique CEOaaS Visual Review
+
+on:
+  push:
+    branches:
+      - feat/patroai-r10-ceoaas-unique-visual-20261202
+  pull_request:
+    branches:
+      - feat/patroai-r09-governance-visual-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: R10 image uniqueness, regression and Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: R06-R10 tests and business journey contracts
+        run: |
+          node --test \
+            tests/test_efata_r06.cjs \
+            tests/test_r07_visual.cjs \
+            tests/test_r08_human_nav.cjs \
+            tests/test_r09_governance_visual.cjs \
+            tests/test_r10_ceoaas_unique_visual.cjs \
+            tests/test_r4_contact_talents.cjs \
+            tests/test_local_assets.cjs \
+            tests/test_venture_seo.cjs
+      - name: Verify isolated R10 diff
+        shell: bash
+        run: |
+          git diff --name-only b508c49542f4749271cc805a2fcd1249346a510a -- \
+            ':!index.html' \
+            ':!Dockerfile' \
+            ':!r10-ceoaas-leadership.webp' \
+            ':!r10-ceoaas-leadership-640.webp' \
+            ':!tests/test_r10_ceoaas_unique_visual.cjs' \
+            ':!.github/workflows/r10-ceoaas-review.yml' \
+            | tee /tmp/r10-unexpected.txt
+          test ! -s /tmp/r10-unexpected.txt
+      - name: Docker build without publishing
+        run: docker build --tag patroai-r10-visual:review .

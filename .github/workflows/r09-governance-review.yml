@@ -1,0 +1,52 @@
+name: PATROAI R09 - Governance Visual Review
+
+on:
+  push:
+    branches:
+      - feat/patroai-r09-governance-visual-20261202
+  pull_request:
+    branches:
+      - feat/patroai-r08-human-premium-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: R09 image contract, regressions and Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout full repository history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run regressions R06-R09 and commercial journeys
+        run: |
+          node --test \
+            tests/test_efata_r06.cjs \
+            tests/test_r07_visual.cjs \
+            tests/test_r08_human_nav.cjs \
+            tests/test_r09_governance_visual.cjs \
+            tests/test_r4_contact_talents.cjs \
+            tests/test_local_assets.cjs \
+            tests/test_venture_seo.cjs
+      - name: Ensure R09 touches only visual frontend scope
+        shell: bash
+        run: |
+          git diff --name-only 846180822c32cda3245607579ed7bce3366f4a3a -- \
+            ':!index.html' \
+            ':!Dockerfile' \
+            ':!r09-governance-card.webp' \
+            ':!r09-governance-card-640.webp' \
+            ':!tests/test_r09_governance_visual.cjs' \
+            ':!.github/workflows/r09-governance-review.yml' \
+            | tee /tmp/r09-unexpected.txt
+          test ! -s /tmp/r09-unexpected.txt
+      - name: Build production image locally, without deploy
+        run: docker build --tag patroai-r09-governance:review .

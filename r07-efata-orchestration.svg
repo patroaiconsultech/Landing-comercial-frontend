@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
+<title id="title">eFATÀ 777 — arquitetura multimodelo e colaboração corporativa</title>
+<desc id="desc">Arte conceitual tecnológica com núcleo dourado, seis módulos em rede, painéis de trabalho e fluxos de informação.</desc>
+<defs>
+<radialGradient id="bg"><stop stop-color="#173e4c"/><stop offset=".55" stop-color="#0b2534"/><stop offset="1" stop-color="#06121d"/></radialGradient>
+<linearGradient id="line" x1="0" x2="1" y1="0" y2=".9"><stop stop-color="#d2a15b"/><stop offset=".45" stop-color="#ffdf9d"/><stop offset="1" stop-color="#48b9c9"/></linearGradient>
+<linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17323f" stop-opacity=".96"/><stop offset="1" stop-color="#081823" stop-opacity=".94"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#e7b86d" stop-opacity=".37"/><stop offset="1" stop-color="#d5a35b" stop-opacity="0"/></radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="20"/></filter>
+<filter id="shadow" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="19" flood-color="#020609" flood-opacity=".7"/></filter>
+<pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse"><path d="M46 0H0V46" fill="none" stroke="#bde9ec" stroke-opacity=".055"/></pattern>
+</defs>
+<rect width="1440" height="960" fill="url(#bg)"/><rect width="1440" height="960" fill="url(#grid)"/>
+<circle cx="714" cy="460" r="510" fill="url(#glow)"/><circle cx="714" cy="460" r="300" fill="#eaba6e" fill-opacity=".065" filter="url(#blur)"/>
+<g opacity=".23" fill="none" stroke="#79c4ca"><circle cx="716" cy="452" r="330" stroke-dasharray="3 15"/><circle cx="716" cy="452" r="260"/><circle cx="716" cy="452" r="400" stroke-dasharray="4 23"/></g>
+<!-- information bus -->
+<g fill="none" stroke="url(#line)" stroke-width="3" stroke-linecap="round" opacity=".85">
+<path d="M722 384C592 245 460 226 304 219"/><path d="M713 450C584 453 482 451 306 448"/><path d="M714 518C603 645 467 691 304 707"/>
+<path d="M727 384C844 250 977 227 1134 217"/><path d="M727 454C877 456 998 456 1134 447"/><path d="M729 526C842 643 985 685 1134 699"/></g>
+<!-- background fine trails -->
+<g stroke="#4fd4e4" stroke-opacity=".18" fill="none" stroke-width="1"><path d="M50 80Q630 260 1390 77"/><path d="M60 884Q680 740 1400 886"/><path d="M92 477Q720 822 1352 477"/></g>
+<!-- modular interface cards -->
+<g filter="url(#shadow)" fill="url(#panel)" stroke="#bda16d" stroke-opacity=".45" stroke-width="2">
+<rect x="86" y="145" width="290" height="160" rx="21"/><rect x="73" y="367" width="310" height="164" rx="21"/><rect x="86" y="632" width="290" height="162" rx="21"/>
+<rect x="1066" y="145" width="290" height="160" rx="21"/><rect x="1056" y="366" width="310" height="165" rx="21"/><rect x="1067" y="632" width="289" height="162" rx="21"/>
+</g>
+<!-- pictographic graphics -->
+<g fill="none" stroke="#eac17d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(148 179)"><circle cx="26" cy="24" r="17"/><circle cx="89" cy="24" r="17"/><path d="M0 99v-19c0-31 51-31 51 0v19M63 99V80c0-31 51-31 51 0v19"/></g>
+<g transform="translate(141 400)"><rect x="0" y="0" width="148" height="80" rx="10"/><path d="M0 25h148M28 42h54M28 62h86"/><circle cx="112" cy="55" r="8"/></g>
+<g transform="translate(150 665)"><path d="M10 90V28h45V10h46v80M0 90h132M31 50h17M31 68h17M76 35h10M76 55h10M76 75h10"/></g>
+<g transform="translate(1139 179)"><circle cx="37" cy="25" r="25"/><path d="M37 0v50M12 25h50M-1 100h77M11 80l26-16 26 16"/></g>
+<g transform="translate(1126 402)"><path d="M0 70l32-22 32 9 34-39 30 21"/><path d="M0 90h130M0 90V0"/><circle cx="99" cy="18" r="9"/></g>
+<g transform="translate(1136 666)"><path d="M40 7 89 26v36c0 32-30 51-49 58C22 112-9 94-9 62V26z"/><path d="M18 64l16 15 32-35"/></g>
+</g>
+<g fill="#afd5d7" opacity=".85"><rect x="148" y="283" width="162" height="5" rx="2"/><rect x="137" y="509" width="184" height="5" rx="2"/><rect x="153" y="770" width="172" height="5" rx="2"/><rect x="1135" y="283" width="162" height="5" rx="2"/><rect x="1126" y="509" width="191" height="5" rx="2"/><rect x="1135" y="770" width="165" height="5" rx="2"/></g>
+<!-- central core -->
+<g filter="url(#shadow)"><circle cx="718" cy="453" r="176" fill="#0c2634" stroke="#c8a063" stroke-width="4"/><circle cx="718" cy="453" r="157" fill="none" stroke="#f4d19a" stroke-opacity=".42" stroke-width="2" stroke-dasharray="2 10"/>
+<path d="M718 320 830 388V516L718 583 606 516V388Z" fill="#12303c" stroke="#e0b16a" stroke-width="5"/>
+<path d="m718 320 112 68-112 66-112-66zm0 134v129m112-195-112 66-112-66" fill="none" stroke="#f3d08c" stroke-width="3"/>
+<path d="m718 350 78 46-78 47-78-47Z" fill="#ddb46f" fill-opacity=".14"/>
+<circle cx="718" cy="453" r="52" fill="url(#glow)"/>
+</g>
+<!-- dynamic data pulses -->
+<g fill="#ffe1aa"><circle cx="407" cy="261" r="7"/><circle cx="523" cy="450" r="7"/><circle cx="458" cy="652" r="6"/><circle cx="1009" cy="260" r="6"/><circle cx="969" cy="454" r="8"/><circle cx="1026" cy="678" r="6"/></g>
+<g fill="#8ed4df"><circle cx="487" cy="315" r="3"/><circle cx="973" cy="340" r="4"/><circle cx="406" cy="576" r="3"/><circle cx="1035" cy="578" r="3"/></g>
+<g font-family="Arial, sans-serif" font-weight="700" fill="#f7dfa9"><text x="718" y="463" text-anchor="middle" font-size="28" letter-spacing="2">eFATÀ 777</text></g>
+<rect x="480" y="850" width="476" height="43" rx="21" fill="#102c3b" stroke="#b18d55" stroke-opacity=".5"/>
+<g fill="#d0c5a8"><circle cx="516" cy="871" r="6" fill="#e9c17a"/><circle cx="565" cy="871" r="6" fill="#6ab7b9"/><circle cx="614" cy="871" r="6" fill="#e9c17a"/></g>
+<g fill="#e0caa0" font-size="14" font-family="Arial, sans-serif"><text x="721" y="877" text-anchor="middle" letter-spacing="2">CONCEPT ARCHITECTURE</text></g>
+</svg>
