@@ -1,0 +1,57 @@
+name: PATROAI R11 - Franchise and Production Release
+
+on:
+  push:
+    branches:
+      - feat/patroai-r11-franchises-release-20261202
+  pull_request:
+    branches:
+      - feat/patroai-r4-contact-talents
+
+permissions:
+  contents: read
+
+jobs:
+  release-candidate:
+    name: R11 regressions, SEO, security config, Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Configure Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Configure Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test all Node contracts
+        run: node --test tests/test_*.cjs
+      - name: Install Python regression dependencies
+        run: python -m pip install "pytest>=8,<10" "Pillow>=10,<13"
+      - name: Test media, SEO and visual regressions
+        run: |
+          python -m pytest -q -ra \
+            tests/test_public_seo_build.py \
+            tests/test_decodificacao_imagens.py \
+            tests/test_signature_visual_r1.py \
+            tests/test_signature_cinematic_r2.py \
+            tests/test_signature_experience_r3.py \
+            tests/test_signature_refinement_r31.py
+      - name: Verify no backend or secrets changed from production base
+        shell: bash
+        run: |
+          git diff --name-only origin/feat/patroai-r4-contact-talents...HEAD > /tmp/r11-changed.txt
+          cat /tmp/r11-changed.txt
+          if grep -E '(^|/)(\.env|secrets?|backend|database|migrations)(/|\.|$)' /tmp/r11-changed.txt; then exit 1; fi
+          test $(wc -l < /tmp/r11-changed.txt) -le 40
+      - name: Build Docker production image locally (no deploy)
+        run: docker build --tag patroai-r11:validation .
+      - name: Check nginx host-gated SEO config
+        run: |
+          docker run --rm -e PORT=8080 -e BACKEND_INTERNAL_URL=http://127.0.0.1:8089 patroai-r11:validation nginx -t
