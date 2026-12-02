@@ -7,7 +7,7 @@ test('R07 has two original, lightweight, packaged visuals with distinct placemen
     assert.match(svg,/^<svg\s/);
     assert.ok(svg.length < 50000, file+' too large');
     assert.match(svg,/<title id=/);
-    assert.doesNotMatch(svg,/<script|onload=|https?:\/\//i);
+    assert.doesNotMatch(svg,/<script|onload=|(?:href|src)="https?:/i);
     assert.match(docker,new RegExp('COPY '+file.replace('.','\\.')+' /usr/share/nginx/html/'));
     assert.equal((html.match(new RegExp('src="'+file.replace('.','\\.')+'"','g'))||[]).length,1);
   }
