@@ -26,4 +26,6 @@ COPY signature-agents-640.webp /usr/share/nginx/html/signature-agents-640.webp
 COPY signature-venture-640.webp /usr/share/nginx/html/signature-venture-640.webp
 COPY signature-governance-640.webp /usr/share/nginx/html/signature-governance-640.webp
 COPY signature-hero-atmosphere.webp /usr/share/nginx/html/signature-hero-atmosphere.webp
+COPY r07-efata-orchestration.svg /usr/share/nginx/html/r07-efata-orchestration.svg
+COPY r07-governance.svg /usr/share/nginx/html/r07-governance.svg
 EXPOSE 8080
