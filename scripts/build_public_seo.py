@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build a static, indexable landing only after human domain/publication approval.
-Never changes the source preview (noindex). Offline, stdlib-only.
+Never modifies the approved source. Domain-specific output only, offline.
 """
 from __future__ import annotations
 import argparse
@@ -37,6 +37,13 @@ ASSETS = [
     "signature-governance-640.webp",
     "signature-command.webp",
     "signature-hero-atmosphere.webp",
+    "r07-efata-orchestration.svg",
+    "r07-governance.svg",
+    "r08-executive-boardroom.webp",
+    "r09-governance-card.webp",
+    "r09-governance-card-640.webp",
+    "r10-ceoaas-leadership.webp",
+    "r10-ceoaas-leadership-640.webp",
 ]
 PROHIBITED_HOST_PARTS = ("localhost", "127.0.0.1", "staging", "preview", ".local")
 
@@ -64,15 +71,30 @@ def build(site_url: str, output: Path, approved: bool) -> None:
         raise ValueError("Diretório de saída não está vazio; proteja os artefatos existentes.")
     output.mkdir(parents=True, exist_ok=True)
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    match = re.search(r'<meta content="noindex, nofollow" name="robots"/>', html)
-    if not match:
+    # R11 approved public source: fail closed if SEO gate is missing.
+    html, changed = re.subn(
+        r'<meta content="(?:noindex, nofollow|index, follow, max-image-preview:large)" name="robots"/>',
+        '<meta content="index, follow, max-image-preview:large" name="robots"/>',
+        html, count=1
+    )
+    if changed != 1:
         raise RuntimeError("Gate SEO não localizado; revisão manual obrigatória.")
-    html = html[:match.start()] + '<meta name="robots" content="index, follow, max-image-preview:large"/>' + html[match.end():]
-    canonical = (f'<link rel="canonical" href="{base}/"/>\n'
-                 f'<meta property="og:url" content="{base}/"/>\n'
-                 f'<meta property="og:image" content="{base}/patroai-inteligencia-negocios.webp"/>\n'
-                 f'<meta name="twitter:image" content="{base}/patroai-inteligencia-negocios.webp"/>\n')
-    html = html.replace("</head>", canonical + "</head>", 1)
+    canonical = f'<link rel="canonical" href="{base}/"/>'
+    html, replaced = re.subn(r'<link rel="canonical" href="https://[^"]+"/>', lambda _: canonical, html, count=1)
+    if not replaced:
+        html = html.replace("</head>", canonical + "\n</head>", 1)
+    for property_name, url in [
+        ("og:url", base+"/"),
+        ("og:image", base+"/signature-hero-atmosphere.webp"),
+    ]:
+        tag = f'<meta property="{property_name}" content="{url}"/>'
+        pattern = r'<meta property="'+re.escape(property_name)+r'" content="[^"]+"/>'
+        html, n = re.subn(pattern, lambda _: tag, html, count=1)
+        if not n:
+            html = html.replace("</head>", tag + "\n</head>", 1)
+    twitter = f'<meta name="twitter:image" content="{base}/signature-hero-atmosphere.webp"/>'
+    if 'name="twitter:image"' not in html:
+        html = html.replace("</head>", twitter + "\n</head>", 1)
     # Identity urls are only added to JSON-LD after the domain is approved.
     script_rx = re.compile(r'(<script type="application/ld\+json">)([\s\S]*?)(</script>)')
     def organization_url(m: re.Match) -> str:
