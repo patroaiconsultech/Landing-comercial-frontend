@@ -1,0 +1,28 @@
+name: PatroAI public domains diagnostic 2026-12-02
+on:
+  push:
+    branches:
+      - diagnostic/patroai-domains-20261202
+permissions:
+  contents: read
+jobs:
+  domains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Compare public domains without changes
+        shell: bash
+        run: |
+          set +e
+          for host in patroai.com.br patroai.com www.patroai.com www.patroai.com.br landing-comercial-frontend-production.up.railway.app; do
+            echo "===== DOMAIN: $host ====="
+            curl -sSL --connect-timeout 10 --max-time 25 -D /tmp/hdr -o /tmp/pg -w 'STATUS=%{http_code} FINAL_URL=%{url_effective} REMOTE_IP=%{remote_ip}\n' "https://$host/?patroai_diagnostic=20261202" || true
+            echo 'HEADERS:'
+            grep -iE '^(server|x-robots-tag|x-wix|x-vercel|x-powered-by|x-cache|cf-cache-status|cache-control|age|location|content-type):' /tmp/hdr 2>/dev/null | tail -15 || true
+            echo 'HTML_MARKERS:'
+            grep -q 'id="franquias"' /tmp/pg && echo "franquias=YES" || echo "franquias=NO"
+            grep -q 'id="efata-777"' /tmp/pg && echo "efata-777=YES" || echo "efata-777=NO"
+            grep -q 'Prévia visual · proposta de nova landing' /tmp/pg && echo "old-preview=YES" || echo "old-preview=NO"
+            grep -o '<title>[^<]*</title>' /tmp/pg 2>/dev/null | head -1 || true
+            echo
+          done
