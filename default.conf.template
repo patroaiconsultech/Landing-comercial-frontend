@@ -13,6 +13,14 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
+    # SEO R11: official website is indexable; staging and auxiliary hosts
+    # remain blocked from search crawlers even though they serve the same HTML.
+    set $patroai_robots "noindex, nofollow";
+    if ($host = "patroai.com.br") {
+        set $patroai_robots "index, follow";
+    }
+    add_header X-Robots-Tag $patroai_robots always;
+
     location = /healthz {
         access_log off;
         default_type application/json;
