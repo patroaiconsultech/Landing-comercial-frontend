@@ -31,7 +31,7 @@ test('R06 uses existing conversion path and deployed local assets', () => {
   assert.match(html, /href="#efata-777" data-signature-service="3"/);
   assert.ok(fs.statSync(path.join(root,'signature-command.webp')).size > 0);
   assert.match(docker,/COPY signature-command\.webp \/usr\/share\/nginx\/html\/signature-command\.webp/);
-  assert.match(html, /src="signature-command.webp"/);
+  assert.match(html, /src="r08-executive-boardroom.webp"/); // original executive illustration replaced in R08; R06 and eFATÀ kept
 });
 
 test('R06 describes the product and avoids unsupported LGPD certification claims', () => {
