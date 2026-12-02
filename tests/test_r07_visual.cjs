@@ -11,7 +11,7 @@ test('R07 has two original, lightweight, packaged visuals with distinct placemen
     assert.match(docker,new RegExp('COPY '+file.replace('.','\\.')+' /usr/share/nginx/html/'));
     assert.equal((html.match(new RegExp('src="'+file.replace('.','\\.')+'"','g'))||[]).length,1);
   }
-  assert.equal((html.match(/src="signature-command.webp"/g)||[]).length,1,'legacy command illustration must appear only once');
+  assert.equal((html.match(/src="signature-command.webp"/g)||[]).length,0,'R08 removes the legacy command illustration from all sections');
   assert.match(html,/<section id="efata-777"[\s\S]*?<img src="r07-efata-orchestration.svg"/);
   assert.match(html,/<section class="section" id="governanca"[\s\S]*?<img src="r07-governance.svg"/);
 });
