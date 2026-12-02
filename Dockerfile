@@ -31,4 +31,6 @@ COPY r07-governance.svg /usr/share/nginx/html/r07-governance.svg
 COPY r08-executive-boardroom.webp /usr/share/nginx/html/r08-executive-boardroom.webp
 COPY r09-governance-card.webp /usr/share/nginx/html/r09-governance-card.webp
 COPY r09-governance-card-640.webp /usr/share/nginx/html/r09-governance-card-640.webp
+COPY r10-ceoaas-leadership.webp /usr/share/nginx/html/r10-ceoaas-leadership.webp
+COPY r10-ceoaas-leadership-640.webp /usr/share/nginx/html/r10-ceoaas-leadership-640.webp
 EXPOSE 8080
