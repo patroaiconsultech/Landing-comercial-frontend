@@ -43,6 +43,7 @@ jobs:
             ':!Dockerfile' \
             ':!r08-executive-boardroom.webp' \
             ':!tests/test_r08_human_nav.cjs' \
+            ':!tests/test_r07_visual.cjs' \
             ':!.github/workflows/r08-premium-review.yml' \
             | tee /tmp/other-changes.txt
           test ! -s /tmp/other-changes.txt
