@@ -26,7 +26,7 @@ test('R09 responsive images are real WebP files bundled locally, without new dep
    assert.match(docker,new RegExp('COPY '+file.replace(/\./g,'\\.')+' /usr/share/nginx/html/'));
    assert.match(section[0],new RegExp(file.replace(/\./g,'\\.')));
  }
- assert.match(html,/content="noindex, nofollow"/);
+ assert.match(html,/content="index, follow, max-image-preview:large"/);
 });
 test('R09 preserves human boardroom, platform imagery and enterprise flows',()=>{
  for(const id of ['inicio','signature-command','efata-777','venture-studio','solucoes','central-agentes','governanca','contato','talentos']){
