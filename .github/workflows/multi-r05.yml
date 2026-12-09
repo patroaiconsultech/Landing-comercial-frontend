@@ -1,0 +1,26 @@
+name: MULTI R05 offline checks
+on:
+  push:
+    branches: [feat/multiplica-agent-r04]
+    paths:
+      - '.github/workflows/multi-r05.yml'
+      - 'test_multiplica.py'
+      - 'tests/test_multiplica.cjs'
+      - 'app.py'
+      - 'multiplica/index.html'
+      - 'default.conf.template'
+permissions:
+  contents: read
+jobs:
+  focal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_multiplica.cjs
+      - run: docker build --tag multi-r05-local .
