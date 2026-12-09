@@ -21,6 +21,23 @@ server {
     }
     add_header X-Robots-Tag $patroai_robots always;
 
+    location = /v1/public/multiplica/chat/status {
+        limit_except GET { deny all; }
+        proxy_pass $patroai_backend$request_uri;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 25s;
+    }
+    location = /v1/public/multiplica/chat {
+        limit_except POST { deny all; }
+        proxy_pass $patroai_backend$request_uri;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 25s;
+    }
+
     location = /healthz {
         access_log off;
         default_type application/json;
