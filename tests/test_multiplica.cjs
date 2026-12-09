@@ -1,0 +1,14 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const root = path.join(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'multiplica/index.html'),'utf8');
+const conf=fs.readFileSync(path.join(root,'default.conf.template'),'utf8');
+const docker=fs.readFileSync(path.join(root,'Dockerfile'),'utf8');
+test('five embedded images and bilingual interface',()=>{assert.equal((html.match(/data:image\//g)||[]).length,5);assert.match(html,/Gerente Virtual do Projeto/);assert.match(html,/Virtual Project Manager/);});
+test('inline scripts parse',()=>{for(const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(m[1]);});
+test('consent, status and honest fallback',()=>{assert.match(html,/multiConsent/);assert.match(html,/\/v1\/public\/multiplica\/chat\/status/);assert.match(html,/d.source!=='ai'/);assert.match(html,/generation\+\+/);assert.match(html,/predefined answers/);});
+test('institutional contact',()=>{assert.match(html,/id="contactBtn" href="https:\/\/wa.me\/5551989697605"/);assert.match(html,/Direct CEO availability is not guaranteed/);});
+test('isolated proxy and Docker copy',()=>{assert.match(conf,/location = \/v1\/public\/multiplica\/chat \{/);assert.match(conf,/location = \/v1\/public\/chat \{/);assert.match(docker,/COPY multiplica\/index.html/);});
