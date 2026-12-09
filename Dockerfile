@@ -35,4 +35,5 @@ COPY r10-ceoaas-leadership.webp /usr/share/nginx/html/r10-ceoaas-leadership.webp
 COPY r10-ceoaas-leadership-640.webp /usr/share/nginx/html/r10-ceoaas-leadership-640.webp
 COPY robots.txt /usr/share/nginx/html/robots.txt
 COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
+COPY multiplica/index.html /usr/share/nginx/html/multiplica/index.html
 EXPOSE 8080
