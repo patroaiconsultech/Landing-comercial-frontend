@@ -6,6 +6,7 @@ on:
       - '.github/workflows/multi-r05.yml'
       - 'test_multiplica.py'
       - 'tests/test_multiplica.cjs'
+      - 'tests/test_multiplica_browser.py'
       - 'app.py'
       - 'multiplica/index.html'
       - 'default.conf.template'
@@ -14,7 +15,7 @@ permissions:
 jobs:
   focal:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,3 +25,15 @@ jobs:
           node-version: '22'
       - run: node --test tests/test_multiplica.cjs
       - run: docker build --tag multi-r05-local .
+      - uses: actions/checkout@v4
+        with:
+          repository: patroaiconsultech/Landing-comercial-backend
+          ref: a447a3df20f9e05fbbd6b2374e6cd6dfd1198ad8
+          path: ci-backend
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r ci-backend/requirements-test.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/test_multiplica_browser.py
