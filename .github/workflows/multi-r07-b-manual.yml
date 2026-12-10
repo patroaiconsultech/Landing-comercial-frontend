@@ -1,0 +1,79 @@
+name: MULTI R07-B - Manual cognitive proof
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Preflight (free) or provider proof (two billable requests, separate test key)"
+        type: choice
+        required: true
+        default: preflight
+        options:
+          - preflight
+          - provider
+permissions:
+  contents: read
+concurrency:
+  group: multi-r07-b-manual
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify pinned MULTI prompt and disabled staging
+        run: |
+          python3 - <<'PY'
+          import ast, json, urllib.request
+          url = "https://raw.githubusercontent.com/patroaiconsultech/Landing-comercial-backend/d08f5fe315e99dff37ce80f1eb5565534a224739/app.py"
+          with urllib.request.urlopen(url, timeout=20) as r:
+              tree = ast.parse(r.read().decode())
+          prompt = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "MULTIPLICA_PROMPT" for t in n.targets))
+          assert "MULTI" in prompt and "{language}" in prompt
+          for base in ("https://landing-comercial-frontend-staging.up.railway.app", "https://landing-comercial-backend-staging.up.railway.app"):
+              with urllib.request.urlopen(base + "/v1/public/multiplica/chat/status", timeout=20) as r:
+                  assert json.load(r)["available"] is False
+          print("PASS: pinned prompt retrieved; public MULTI disabled; zero provider calls.")
+          PY
+  provider:
+    needs: preflight
+    if: inputs.mode == 'provider' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: multi-staging-proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Two supervised institutional requests, no retries
+        env:
+          MULTI_TEST_KEY: ${{ secrets.MULTI_STAGING_OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import ast, json, os, urllib.request, urllib.error
+          key = os.environ.get("MULTI_TEST_KEY", "").strip()
+          if not key:
+              raise SystemExit("HOLD: configure a separate staging OpenAI project key in protected environment multi-staging-proof. No calls made.")
+          url = "https://raw.githubusercontent.com/patroaiconsultech/Landing-comercial-backend/d08f5fe315e99dff37ce80f1eb5565534a224739/app.py"
+          with urllib.request.urlopen(url, timeout=20) as r:
+              tree = ast.parse(r.read().decode())
+          prompt = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "MULTIPLICA_PROMPT" for t in n.targets))
+          cases = [
+              ("PT-BR", "português do Brasil", "Qual é o propósito da Multiplica Education, seu estágio atual e seu impacto social pretendido?"),
+              ("EN", "English", "Introduce Multiplica Education to a potential education partner, including its current development stage.")
+          ]
+          for label, language, message in cases:
+              body = dict(model="gpt-4.1-mini", instructions=prompt.format(language=language), input=[dict(role="user", content=message)], max_output_tokens=350, store=False)
+              request = urllib.request.Request("https://api.openai.com/v1/responses", data=json.dumps(body).encode(), headers={"Authorization": "Bearer "+key, "Content-Type":"application/json"}, method="POST")
+              try:
+                  with urllib.request.urlopen(request, timeout=25) as r:
+                      result = json.load(r)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"{label}: provider HTTP {exc.code}; STOP; no retry.")
+              except Exception:
+                  raise SystemExit(f"{label}: uncertain outcome; STOP; no retry.")
+              parts = [p["text"] for item in result.get("output", []) if item.get("type")=="message" for p in item.get("content", []) if p.get("type")=="output_text" and isinstance(p.get("text"),str)]
+              if result.get("status") != "completed" or not parts:
+                  raise SystemExit(f"{label}: incomplete response; STOP; no retry.")
+              usage = result.get("usage") or {}
+              print(f"{label}: model={result.get('model')} input={usage.get('input_tokens')} output={usage.get('output_tokens')}")
+              print(json.dumps(" ".join(parts), ensure_ascii=False))
+          print("2/2 provider responses received; human institutional review required. Not Railway runtime proof.")
+          PY
