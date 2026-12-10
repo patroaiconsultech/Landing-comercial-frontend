@@ -1,4 +1,4 @@
-name: MULTI R07-B - Manual cognitive proof
+name: MULTI R08-B - GPT-6 Luna cognitive proof
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +25,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import ast, json, urllib.request
-          url = "https://raw.githubusercontent.com/patroaiconsultech/Landing-comercial-backend/d08f5fe315e99dff37ce80f1eb5565534a224739/app.py"
+          url = "https://raw.githubusercontent.com/patroaiconsultech/Landing-comercial-backend/8aa70a4ef5e5dd4a243705eca31d4146fe4a72b2/app.py"
           with urllib.request.urlopen(url, timeout=20) as r:
               tree = ast.parse(r.read().decode())
           prompt = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "MULTIPLICA_PROMPT" for t in n.targets))
@@ -51,7 +51,7 @@ jobs:
           key = os.environ.get("MULTI_TEST_KEY", "").strip()
           if not key:
               raise SystemExit("HOLD: configure a separate staging OpenAI project key in protected environment multi-staging-proof. No calls made.")
-          url = "https://raw.githubusercontent.com/patroaiconsultech/Landing-comercial-backend/d08f5fe315e99dff37ce80f1eb5565534a224739/app.py"
+          url = "https://raw.githubusercontent.com/patroaiconsultech/Landing-comercial-backend/8aa70a4ef5e5dd4a243705eca31d4146fe4a72b2/app.py"
           with urllib.request.urlopen(url, timeout=20) as r:
               tree = ast.parse(r.read().decode())
           prompt = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "MULTIPLICA_PROMPT" for t in n.targets))
@@ -60,7 +60,7 @@ jobs:
               ("EN", "English", "Introduce Multiplica Education to a potential education partner, including its current development stage.")
           ]
           for label, language, message in cases:
-              body = dict(model="gpt-4.1-mini", instructions=prompt.format(language=language), input=[dict(role="user", content=message)], max_output_tokens=350, store=False)
+              body = dict(model="gpt-6-luna", instructions=prompt.format(language=language), input=[dict(role="user", content=message)], max_output_tokens=350, store=False, reasoning={"effort":"none"}, service_tier="default")
               request = urllib.request.Request("https://api.openai.com/v1/responses", data=json.dumps(body).encode(), headers={"Authorization": "Bearer "+key, "Content-Type":"application/json"}, method="POST")
               try:
                   with urllib.request.urlopen(request, timeout=25) as r:
@@ -70,6 +70,8 @@ jobs:
               except Exception:
                   raise SystemExit(f"{label}: uncertain outcome; STOP; no retry.")
               parts = [p["text"] for item in result.get("output", []) if item.get("type")=="message" for p in item.get("content", []) if p.get("type")=="output_text" and isinstance(p.get("text"),str)]
+              if not (result.get("model") == "gpt-6-luna" or str(result.get("model","")).startswith("gpt-6-luna-")):
+                  raise SystemExit(f"{label}: unexpected model; STOP; no retry.")
               if result.get("status") != "completed" or not parts:
                   raise SystemExit(f"{label}: incomplete response; STOP; no retry.")
               usage = result.get("usage") or {}
