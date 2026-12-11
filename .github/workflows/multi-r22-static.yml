@@ -1,0 +1,26 @@
+name: MULTI R22 - Frontend preservation checks
+on:
+  push:
+    branches: [qa/multi-r22-controlled-release]
+    paths: ['.github/workflows/multi-r22-static.yml','multiplica/index.html','default.conf.template']
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing MULTI interface contracts
+        run: node --test tests/test_multiplica.cjs
+      - name: Preserve institutional and commercial assets
+        run: |
+          git diff --exit-code 6bd8cd092deebe21c77b93cfbb4fbfe966ccff81 HEAD -- index.html agent-widget.js Dockerfile dashboard.html dashboard.js dashboard.css diagnosis-ui.js handoff-ui.js
+      - name: Record candidate hashes
+        run: sha256sum multiplica/index.html default.conf.template index.html
