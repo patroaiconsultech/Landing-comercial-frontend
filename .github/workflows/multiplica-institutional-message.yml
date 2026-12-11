@@ -1,0 +1,19 @@
+name: Multiplica - Institutional message
+on:
+  push:
+    branches: [qa/multiplica-institutional-message]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_multiplica_institutional_message.cjs
