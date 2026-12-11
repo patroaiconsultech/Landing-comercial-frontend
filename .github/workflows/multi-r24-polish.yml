@@ -1,0 +1,31 @@
+name: MULTI R24 - Response presentation checks
+on:
+  push:
+    branches: [qa/multi-r24-polish]
+    paths: ['.github/workflows/multi-r24-polish.yml','multiplica/index.html','default.conf.template']
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing MULTI interface contracts
+        run: node --test tests/test_multiplica.cjs
+      - name: Pilot access and Maritaca consent contract
+        run: |
+          node -e "const s=require('fs').readFileSync('multiplica/index.html','utf8'); for(const x of ['multiPilotCode','multiPilotVerify','X-Multi-Pilot-Code','à Maritaca AI','to Maritaca AI','...pilotHeaders()']) if(!s.includes(x)) throw Error(x);"
+      - name: Safe text formatting regression
+        run: node --test tests/test_multi_response_format.cjs
+      - name: Preserve institutional and commercial assets
+        run: |
+          git diff --exit-code 98cf714f7d7b0d8842b53fc622598a6fee0364d1 HEAD -- index.html agent-widget.js Dockerfile dashboard.html dashboard.js dashboard.css diagnosis-ui.js handoff-ui.js default.conf.template
+      - name: Record candidate hashes
+        run: sha256sum multiplica/index.html default.conf.template index.html
