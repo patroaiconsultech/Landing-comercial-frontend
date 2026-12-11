@@ -1,0 +1,24 @@
+name: Multiplica - Institutional public page only
+on:
+  push:
+    branches: [qa/multiplica-institutional-public]
+permissions:
+  contents: read
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact institutional-only delta
+        run: node --test tests/test_multiplica_institutional_public.cjs
+      - name: Confirm source and record hashes
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum index.html multiplica/index.html default.conf.template
