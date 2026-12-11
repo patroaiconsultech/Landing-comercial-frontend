@@ -19,9 +19,8 @@ jobs:
           node-version: '22'
       - name: Existing MULTI interface contracts
         run: node --test tests/test_multiplica.cjs
-      - name: Pilot access and Maritaca consent contract
-        run: |
-          node -e "const s=require('fs').readFileSync('multiplica/index.html','utf8'); for(const x of ['multiPilotCode','multiPilotVerify','X-Multi-Pilot-Code','à Maritaca AI','to Maritaca AI','...pilotHeaders()']) if(!s.includes(x)) throw Error(x);"
+      - name: PatroAI consent, disclosure and exact localized delta
+        run: node --test tests/test_multi_patroai_consent.cjs
       - name: Safe text formatting regression
         run: node --test tests/test_multi_response_format.cjs
       - name: Temporal configuration regression
@@ -31,6 +30,6 @@ jobs:
           git diff --exit-code 04de3971d04a89db64120f9671165a01e4978e7a HEAD -- index.html agent-widget.js Dockerfile dashboard.html dashboard.js dashboard.css diagnosis-ui.js handoff-ui.js
       - name: Verify exact intended proxy and HTML delta
         run: |
-          python -c "import subprocess,pathlib; old=subprocess.check_output(['git','show','04de3971d04a89db64120f9671165a01e4978e7a:default.conf.template']).decode(); expected=old.replace('location = /v1/public/multiplica/chat {','location = /v1/public/multiplica/chat {',1); i=expected.index('location = /v1/public/multiplica/chat {'); j=expected.index('    location',i+10); expected=expected[:i]+expected[i:j].replace('proxy_read_timeout 60s;','proxy_read_timeout 150s;')+expected[j:]; assert pathlib.Path('default.conf.template').read_text()==expected; old=subprocess.check_output(['git','show','04de3971d04a89db64120f9671165a01e4978e7a:multiplica/index.html']).decode(); assert pathlib.Path('multiplica/index.html').read_text()==old.replace('AbortSignal.timeout(65000)','AbortSignal.timeout(165000)')"
+          python -c "import subprocess,pathlib; old=subprocess.check_output(['git','show','04de3971d04a89db64120f9671165a01e4978e7a:default.conf.template']).decode(); expected=old.replace('location = /v1/public/multiplica/chat {','location = /v1/public/multiplica/chat {',1); i=expected.index('location = /v1/public/multiplica/chat {'); j=expected.index('    location',i+10); expected=expected[:i]+expected[i:j].replace('proxy_read_timeout 60s;','proxy_read_timeout 150s;')+expected[j:]; assert pathlib.Path('default.conf.template').read_text()==expected"
       - name: Record candidate hashes
         run: sha256sum multiplica/index.html default.conf.template index.html
