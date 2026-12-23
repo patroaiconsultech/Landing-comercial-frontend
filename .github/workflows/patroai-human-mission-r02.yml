@@ -1,0 +1,38 @@
+name: PatroAI human-first and mission R02 qualification
+on:
+  push:
+    branches: [release/patroai-human-mission-r02-20261223]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact baseline and safe scope
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = fbb087ad01b64d1f50897fccb0a403755b16af9d
+          printf '%s\n' '.github/workflows/patroai-human-mission-r02.yml' 'index.html' | diff - <(git diff --name-only HEAD^ HEAD | sort)
+          node - <<'JS'
+          const fs=require('fs'),crypto=require('crypto'),assert=require('node:assert/strict'),vm=require('node:vm'),cp=require('node:child_process');
+          const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+          const base=cp.execFileSync('git',['show','HEAD^:index.html'],{encoding:'utf8',maxBuffer:2*1024*1024}),s=fs.readFileSync('index.html','utf8');
+          assert.equal(sha(base),'87f6fd80deaae6797ea23e7890a8dea9a87d9a6d0902667eed3cc27403ff3ec5');
+          assert.equal(sha(s),'6cd1168e2c24f3503b14aa0972572c59019fe7fa1e186a992bed09fc2007c9dc');
+          const pairs=[["Apoiar empresas, investidores, consultores e parceiros na estruturação de negócios mais inteligentes, governados e sustentáveis, transformando informação complexa em clareza, decisão e execução.","Desenvolver negócios de alto impacto e startups com potencial de escala global. "],["Help businesses, investors, consultants, and partners build smarter, better-governed, sustainable ventures by turning complex information into clarity, decisions, and execution.","Develop high-impact businesses and startups with the potential to scale globally. "],["Ayudar a empresas, inversores, consultores y socios a estructurar negocios más inteligentes, gobernados y sostenibles, transformando información compleja en claridad, decisiones y ejecución.","Desarrollar negocios de alto impacto y startups con potencial de escala global. "]];
+          let human=s; for(const [old,prefix] of pairs)human=human.replaceAll(prefix+old,old);
+          assert.equal(sha(human),'8647c08c1e1d85731cb21a899dabde25275e724de7fdab5fdd14d3523b7e6d7a');
+          for(const attr of ['href','src','action']){const re=new RegExp('\\b'+attr+'="[^"]*"','g');assert.deepEqual(s.match(re),base.match(re),attr);}
+          assert.ok(s.includes('Potencializamos pessoas.')&&s.includes('We empower people.')&&s.includes('Potenciamos a las personas.'));
+          assert.ok(s.includes('<p id="missionCopy">'+pairs[0][1]+pairs[0][0]+'</p>'));
+          const line=s.split('\n').find(x=>x.includes('const textTranslations = ')).trim(),map=JSON.parse(line.slice('const textTranslations = '.length,-1));
+          assert.equal(map.en[pairs[0][1]+pairs[0][0]],pairs[1][1]+pairs[1][0]);assert.equal(map.es[pairs[0][1]+pairs[0][0]],pairs[2][1]+pairs[2][0]);
+          let count=0;for(const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(!/\bsrc=|application\/ld\+json/i.test(m[1])){new vm.Script(m[2]);count++;}}
+          assert.equal(count,16);console.log('PASS exact approved human-first + mission PT/EN/ES, safe links, syntax and rollback base');
+          JS
