@@ -1,0 +1,40 @@
+name: PatroAI Social R01 - isolated qualification
+on:
+  push:
+    branches: [release/patroai-social-r01-20261223]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Exact file scope and candidate
+        shell: bash
+        run: |
+          set -eu
+          printf '%s\n' '.github/workflows/patroai-social-r01.yml' 'index.html' | diff - <(git diff --name-only 4510866bf631bbf6fef5a553715a08c70b8427c3 HEAD | sort)
+          test "$(sha256sum index.html | cut -d' ' -f1)" = 87f6fd80deaae6797ea23e7890a8dea9a87d9a6d0902667eed3cc27403ff3ec5
+      - name: Assert social delta and runtime locale
+        shell: bash
+        run: |
+          node - <<'JS'
+          const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),vm=require('node:vm'),cp=require('node:child_process');
+          const base=cp.execFileSync('git',['show','4510866bf631bbf6fef5a553715a08c70b8427c3:index.html'],{encoding:'utf8',maxBuffer:2*1024*1024});const candidate=fs.readFileSync('index.html','utf8');
+          function sha(s){return crypto.createHash('sha256').update(s,'utf8').digest('hex')}
+          assert.equal(sha(base),'b0623b87bfe255d8d4dd6d031017e3f7804b1df8107887b0d388a64612231e4f');
+          assert.equal(sha(candidate),'87f6fd80deaae6797ea23e7890a8dea9a87d9a6d0902667eed3cc27403ff3ec5');
+          const css=Array.from(candidate.matchAll(/<style id="patroai-social-r01">[\s\S]*?<\/style>\n/g),m=>m[0]);
+          const groups=Array.from(candidate.matchAll(/<div class="patro-social-links" role="group" aria-labelledby="patro-social-(hero|footer)">[\s\S]*?<\/div>\n/g),m=>({place:m[1],html:m[0]}));
+          assert.equal(css.length,1);assert.deepEqual(groups.map(g=>g.place),['hero','footer']);let raw=candidate.replace(css[0],'');for(const g of groups)raw=raw.replace(g.html,'');assert.equal(raw,base);
+          for(const g of groups){const expected=['https://www.linkedin.com/company/patroai/','https://www.instagram.com/patroaiconsultech/'];const hrefs=Array.from(g.html.matchAll(/<a class="patro-social-link" href="([^"]+)" target="_blank" rel="noopener noreferrer">/g),m=>m[1]);assert.deepEqual(hrefs,expected);assert.ok(g.html.includes('data-ceo-pt="Siga a PatroAI" data-ceo-en="Follow PatroAI" data-ceo-es="Sigue a PatroAI"'));assert.ok(g.html.includes('id="patro-social-'+g.place+'"'));assert.ok(g.html.includes('<span>LinkedIn</span>'));assert.ok(g.html.includes('<span>Instagram</span>'));assert.equal((g.html.match(/<svg aria-hidden="true" focusable="false"/g)||[]).length,2)}
+          assert.ok(css[0].includes('flex-wrap:wrap'));assert.ok(css[0].includes('min-height:44px'));assert.ok(css[0].includes('focus-visible'));
+          const scripts=Array.from(candidate.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)).filter(m=>!(/\bsrc=/.test(m[1])||/application\/ld\+json/.test(m[1])));scripts.forEach((m,i)=>assert.doesNotThrow(()=>new vm.Script(m[2]),'script '+i));const ceo=scripts.find(m=>m[1].includes('id="ceo-v11-locale"'))[2];const labels=groups.map(g=>Object.fromEntries(Array.from(g.html.matchAll(/data-ceo-(pt|en|es)="([^"]+)"/g),m=>['data-ceo-'+m[1],m[2]])));const expected={pt:'Siga a PatroAI',en:'Follow PatroAI',es:'Sigue a PatroAI'};
+          for(const initial of ['pt','en','es']){const n=labels.map(a=>({textContent:'Siga a PatroAI',getAttribute(k){return a[k]}}));const b=['pt','en','es'].map(l=>({l,cb:null,getAttribute(){return l},addEventListener(t,cb){this.cb=cb}}));const d={querySelectorAll(q){if(q==='[data-ceo-pt]')return n;if(q==='.locale-button')return b;throw Error(q)},querySelector(q){assert.equal(q,'.locale-button.selected');return b.find(x=>x.l===initial)}};vm.runInNewContext(ceo,{document:d,URLSearchParams,location:{search:'?lang='+initial}});assert.ok(n.every(x=>x.textContent===expected[initial]));for(const l of ['es','en','pt']){b.find(x=>x.l===l).cb();assert.ok(n.every(x=>x.textContent===expected[l]))}}
+          console.log('PASS exact source reversal; official social links; a11y; '+scripts.length+' scripts; 12 locale scenarios.');
+          JS
