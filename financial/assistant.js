@@ -340,17 +340,71 @@ function selectFinancial(id) {
 const PUBLIC_FINANCIAL_OPTIONS = FINANCIAL_CORPUS.intents.map(({ id, question }) => Object.freeze({ id, question }));
 
 
+// Camada conversacional local R03; conteúdo financeiro R08.2 preservado integralmente.
 const $=id=>document.getElementById(id);
-function show(result) {
- $('faq-query').value='';
- $('faq-topic').textContent=result?.question || 'Assistente institucional';
- $('faq-answer').textContent=result?.answer || FINANCIAL_FALLBACK;
- $('faq-source').textContent=result ? 'Fonte: corpus institucional PatroAI · seção '+result.source : '';
- $('faq-source').hidden=!result;
+const WELCOME="Olá! Que bom receber você. Sou o assistente financeiro da PatroAI. Posso apresentar nossas soluções de inteligência financeira ou explicar como apoiamos sua empresa. Como posso ajudar?";
+const REPLIES=Object.freeze({
+  intro:"Sou o assistente financeiro da PatroAI. Posso explicar nossa fintech de originação e estruturação de crédito e a Éfatà 777 Financial Intelligence para instituições. Em qual frente você gostaria de saber mais?",
+  thanks:"Por nada! Fico à disposição. Se quiser, podemos falar sobre gestoras, recebíveis, viabilidade, governança ou piloto B2B.",
+  bye:"Obrigado pela visita! Volte sempre que quiser conhecer melhor a PatroAI.",
+  help:"Claro! Posso explicar como a plataforma funciona, como apoiamos gestoras e securitizadoras, como são analisados crédito, recebíveis e viabilidade, ou como funciona um piloto. Qual desses temas é mais interessante para você?",
+  sensitive:"Para proteger você e sua instituição, não use dados pessoais, credenciais ou valores de operações reais nesta demonstração. Podemos conversar sobre o funcionamento da plataforma usando apenas exemplos fictícios.",
+  financial:"Entendo a sua dúvida. Esta demonstração não oferece recomendações de investimento, aprova crédito ou decide operações financeiras. Posso explicar como a plataforma apoia a análise e a revisão pelos profissionais responsáveis.",
+  demo:"Será um prazer mostrar a solução! Podemos apresentar a plataforma com dados fictícios, entender o fluxo da sua instituição e definir em conjunto o que vale a pena validar. Use o botão Falar com a PatroAI para abrir nosso canal institucional e combinar uma demonstração. Não é necessário informar dados de clientes por aqui.",
+  unknown:"Quero ajudar, mas ainda não tenho uma resposta validada para essa pergunta. Você pode reformular ou escolher um dos temas sugeridos. Se preferir, podemos levar a dúvida para uma conversa com nossa equipe pelo botão Falar com a PatroAI."
+});
+const socialKey=value=>normalize(value).replace(/[,.!?;:]+/g," ").replace(/\s+/g," ").trim();
+const social=new Map();
+const groups={
+  welcome:["ola","oi","oie","opa","ola como vai","oi como vai","como vai","como voce vai","tudo bem","tudo bem com voce","ola tudo bem","oi tudo bem","ola tudo bom","oi tudo bom","tudo bom","como esta","como voce esta","ola como esta","ola como voce esta","oi como voce esta","bom dia","boa tarde","boa noite","bom dia tudo bem","boa tarde tudo bem","boa noite tudo bem","bom dia como vai","boa tarde como vai","boa noite como vai","e ai","como vai voce","tudo certo","ola tudo certo","oi tudo certo"],
+  intro:["quem e voce","quem esta falando","qual seu nome","voce e uma ia","voce e humano","o que voce faz","qual a sua funcao","com quem estou falando"],
+  thanks:["obrigado","obrigada","muito obrigado","muito obrigada","valeu","agradeco","perfeito obrigado","show obrigado","obrigado pela ajuda"],
+  bye:["tchau","ate logo","ate mais","ate breve","boa noite obrigado"],
+  help:["me ajuda","pode me ajudar","quero saber mais","gostaria de saber mais","quero conhecer","me conte mais","quero conhecer a plataforma","pode me explicar","quero ajuda","preciso de ajuda","por onde comeco"]
+};
+for(const [id,phrases] of Object.entries(groups))for(const p of phrases)social.set(p,id);
+const commercial=new Set(["quero uma demonstracao","gostaria de uma demonstracao","quero agendar uma demonstracao","como agendar uma demonstracao","podemos marcar uma reuniao","quero falar com alguem","quero falar com a equipe","quero conhecer a solucao","quero uma reuniao","como falo com voces","qual o contato","como entrar em contato","quero conversar com um especialista","quero falar com um especialista","quero conhecer o sistema","gostaria de conhecer a solucao","quero ver o sistema funcionando"]);
+const shortTopics=new Map(Object.entries({
+  "e as gestoras":"fundos","e os fidcs":"fundos","e as securitizadoras":"fundos","para gestoras":"fundos",
+  "como ajuda uma gestora":"fundos","como ajuda uma securitizadora":"fundos","como a plataforma ajuda gestoras":"fundos","como a plataforma ajuda uma gestora":"fundos","como a plataforma pode ajudar uma gestora":"fundos","como a plataforma ajuda uma securitizadora":"fundos","como voces ajudam uma gestora":"fundos",
+  "e credito":"credito","e solvencia":"credito","e o credito":"credito","e recebiveis":"recebiveis","e os recebiveis":"recebiveis",
+  "e a seguranca":"seguranca","e sobre seguranca":"seguranca","e a confidencialidade":"consent","e os dados":"seguranca",
+  "e a cvm":"normas","e o bacen":"normas","e a b3":"normas","e a regulacao":"normas","e regras do mercado":"normas",
+  "e o erp":"erp","e integracao com erp":"erp","e as integracoes":"erp","e o piloto":"piloto","como testar":"piloto","quero testar":"piloto","sou gestora de fundos":"fundos","sou gestor de fundos":"fundos","sou uma gestora":"fundos","trabalho em uma gestora":"fundos","trabalho em uma securitizadora":"fundos","sou uma securitizadora":"fundos","tenho uma securitizadora":"fundos","tenho uma gestora":"fundos",
+  "e o preco":"valor","e os valores":"valor","quanto custa":"valor","qual o valor da plataforma":"valor","qual o preco da plataforma":"valor","quanto custa o software":"valor","quanto custa a solucao":"valor","qual e o investimento":"valor","e a viabilidade":"construcao","e o agro":"agro","e home equity":"home"
+}));
+let lastTopic=null; // apenas o identificador editorial em memória da página, sem guardar mensagens.
+const followups=new Set(["como assim","me explica melhor","pode explicar melhor","pode detalhar","me fale mais sobre isso","mais detalhes","entendi e agora","quero saber mais sobre isso","pode dar mais detalhes"]);
+const nextTopics={overview:"Podemos aprofundar uma das duas frentes: a fintech própria ou a tecnologia B2B para instituições.",fundos:"Podemos detalhar os dossiês de crédito e recebíveis, as trilhas de auditoria ou o piloto supervisionado.",credito:"Podemos falar de garantias, recebíveis ou de como a instituição revisaria a análise.",erp:"Podemos conversar sobre como funciona a avaliação de integração em um piloto B2B.",normas:"Podemos falar de atualização normativa, segurança ou confidencialidade.",piloto:"Podemos falar dos indicadores de resultado ou do que já está disponível para demonstração."};
+function casual(text){return {question:"Assistente financeiro PatroAI",answer:text,source:null};}
+function converse(input){
+ if(typeof input!=="string"||input.length>160||/[<>@\r\n]/.test(input)||/\d{3,}(?:[-.\s]\d{2,})|\b\d{5,}\b/.test(input))return casual(REPLIES.sensitive);
+ const clean=socialKey(input);
+ if(!clean)return casual("Fique à vontade para escrever uma dúvida ou escolher um tema. Estou aqui para ajudar.");
+ const socialIntent=social.get(clean);
+ if(socialIntent)return casual(socialIntent==="welcome"?WELCOME:REPLIES[socialIntent]);
+ const known=answerFinancial(input);if(known)return known;
+ const rest=normalize(input).replace(/^(?:ola|oi|bom dia|boa tarde|boa noite)[, !]+(?:tudo bem|tudo bom|como vai|como voce esta)[?!. ,]+/,"").trim();
+ if(rest!==normalize(input)){const knownRest=answerFinancial(rest);if(knownRest)return knownRest;}
+ const cleanWithoutGreeting=clean.replace(/^(?:ola|oi|bom dia|boa tarde|boa noite)\s+/,'');
+ if(commercial.has(clean)||commercial.has(cleanWithoutGreeting))return casual(REPLIES.demo);
+ const topic=shortTopics.get(clean)??shortTopics.get(cleanWithoutGreeting);if(topic)return selectFinancial(topic);
+ if(followups.has(clean)&&lastTopic){
+  const previous=selectFinancial(lastTopic);if(previous)return casual("Claro! Podemos aprofundar esse assunto. "+(nextTopics[lastTopic]||"Posso retomar a resposta anterior ou explicar como esse tema entra em um piloto B2B.")+" Qual ponto você gostaria de aprofundar?");
+ }
+ if(/^(?:qual investimento devo comprar|qual investimento comprar|qual ativo devo comprar|recomende um investimento|aprove meu credito|voce pode aprovar meu credito|me conceda credito)$/.test(clean))return casual(REPLIES.financial);
+ return casual(REPLIES.unknown);
 }
-for(const b of document.querySelectorAll('[data-faq]')) b.addEventListener('click',()=>show(selectFinancial(b.dataset.faq)));
-$('faq-ask').addEventListener('click',()=>show(answerFinancial($('faq-query').value)));
-$('faq-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show(answerFinancial(e.target.value))}});
-$('faq-clear').addEventListener('click',()=>{$('faq-query').value='';$('faq-topic').textContent='Assistente institucional';$('faq-answer').textContent='Escolha uma pergunta para iniciar.';$('faq-source').hidden=true;});
-
+function show(result){
+ $('faq-query').value='';
+ if(result?.id)lastTopic=result.id;
+ $('faq-topic').textContent=result?.question||"Assistente financeiro PatroAI";
+ $('faq-answer').textContent=result?.answer||REPLIES.unknown;
+ $('faq-source').textContent=result?.source?'Fonte: corpus institucional PatroAI · seção '+result.source:'';
+ $('faq-source').hidden=!result?.source;
+}
+for(const b of document.querySelectorAll('[data-faq]'))b.addEventListener('click',()=>show(selectFinancial(b.dataset.faq)));
+$('faq-ask').addEventListener('click',()=>show(converse($('faq-query').value)));
+$('faq-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show(converse(e.target.value))}});
+$('faq-clear').addEventListener('click',()=>{lastTopic=null;show(casual(WELCOME));});
 })();

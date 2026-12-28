@@ -1,0 +1,34 @@
+name: PatroAI Financial R03 dialogue qualification
+on:
+  push:
+    branches: [release/patroai-financial-dialogue-r03-20261228]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate preserved release and conversational behaviour
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = 5f96492812e4c18305a39497c9051f0c571c673d
+          printf '%s\n' '.github/workflows/patroai-financial-dialogue-r03.yml' 'financial/assistant.js' 'financial/index.html' 'tests/test_financial_dialogue_r03.cjs' | diff - <(git diff --name-only HEAD^ HEAD | sort)
+          node tests/test_financial_dialogue_r03.cjs
+      - name: Validate public page and local assets
+        run: |
+          set -eu
+          docker build -t patroai-dialogue-r03:ci .
+          docker run --rm -d --name patroai-dialogue-r03 -e PORT=8080 -e BACKEND_INTERNAL_URL=http://127.0.0.1:9 -p 127.0.0.1:18080:8080 patroai-dialogue-r03:ci
+          trap 'docker stop patroai-dialogue-r03 >/dev/null 2>&1 || true' EXIT
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:18080/healthz && break; sleep 1; done
+          curl -fsS -D /tmp/headers http://127.0.0.1:18080/financial -o /tmp/financial.html
+          cmp financial/index.html /tmp/financial.html
+          grep -qi 'Content-Security-Policy:.*connect-src .none.' /tmp/headers
+          curl -fsS 'http://127.0.0.1:18080/financial/assistant.js?v=R03' | cmp financial/assistant.js -
+          curl -fsS http://127.0.0.1:18080/financial/simulator.js | cmp financial/simulator.js -
+          curl -fsS http://127.0.0.1:18080/ | cmp index.html -
