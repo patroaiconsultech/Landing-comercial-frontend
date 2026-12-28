@@ -388,6 +388,7 @@ function converse(input){
  if(rest!==normalize(input)){const knownRest=answerFinancial(rest);if(knownRest)return knownRest;}
  const cleanWithoutGreeting=clean.replace(/^(?:ola|oi|bom dia|boa tarde|boa noite)\s+/,'');
  if(commercial.has(clean)||commercial.has(cleanWithoutGreeting))return casual(REPLIES.demo);
+ if(new Set(["como funciona a simulacao de fidc","quero testar uma carteira","quero simular um fidc","como funciona o simulador de recebiveis","simulacao de recebiveis","simular uma carteira"]).has(cleanWithoutGreeting))return casual("Na demonstração fictícia de recebíveis, usamos uma carteira nominal de R$ 1 milhão e horizonte de 90 dias. Você pode variar atraso e perda hipotética e observar os efeitos no fluxo, sem informar dados reais. Clique em Simular carteira FIDC. Não é análise de um fundo real ou recomendação de investimento.");
  const topic=shortTopics.get(clean)??shortTopics.get(cleanWithoutGreeting);if(topic)return selectFinancial(topic);
  if(followups.has(clean)&&lastTopic){
   const previous=selectFinancial(lastTopic);if(previous)return casual("Claro! Podemos aprofundar esse assunto. "+(nextTopics[lastTopic]||"Posso retomar a resposta anterior ou explicar como esse tema entra em um piloto B2B.")+" Qual ponto você gostaria de aprofundar?");
@@ -395,16 +396,38 @@ function converse(input){
  if(/^(?:qual investimento devo comprar|qual investimento comprar|qual ativo devo comprar|recomende um investimento|aprove meu credito|voce pode aprovar meu credito|me conceda credito)$/.test(clean))return casual(REPLIES.financial);
  return casual(REPLIES.unknown);
 }
-function show(result){
+// Conversation history stays in the DOM of this page only; no persistence, no model calls.
+const history=$('faq-history'),scrollPane=$('chat-scroll');
+function hiddenQuestion(q){
+ const low=normalize(q);
+ return /[<>@\r\n]/.test(q)||/\d{3,}(?:[-.\s]\d{2,})|\b\d{5,}\b/.test(q)||/\b(?:cpf|cnpj|senha|credencial|telefone|whatsapp|meu nome|me chamo|meu e-mail|meu email|minha empresa e|conta bancaria|endereco)\b/.test(low);
+}
+function addBubble(role,message,source){
+ if(!message)return;
+ const bubble=document.createElement('div');bubble.className=role==='user'?'chat-user':'chat-agent';
+ const title=document.createElement('b');title.textContent=role==='user'?'Você':'Josué';bubble.appendChild(title);
+ const p=document.createElement('p');p.textContent=message;bubble.appendChild(p);
+ if(source){const small=document.createElement('small');small.textContent=source;bubble.appendChild(small);}
+ history.appendChild(bubble);
+ while(history.children.length>16)history.removeChild(history.firstChild);
+}
+function show(result,question){
+ if(question&&question.trim()){
+   addBubble('agent',$('faq-answer').textContent,$('faq-source').hidden?'':$('faq-source').textContent);
+   addBubble('user',hiddenQuestion(question)?'Mensagem omitida por privacidade.':question.trim().slice(0,160),'');
+ }
  $('faq-query').value='';
  if(result?.id)lastTopic=result.id;
  $('faq-topic').textContent=result?.question||"Josué | Agente Financeiro da PatroAI";
  $('faq-answer').textContent=result?.answer||REPLIES.unknown;
  $('faq-source').textContent=result?.source?'Fonte: corpus institucional PatroAI · seção '+result.source:'';
  $('faq-source').hidden=!result?.source;
+ scrollPane.scrollTop=scrollPane.scrollHeight;
 }
-for(const b of document.querySelectorAll('[data-faq]'))b.addEventListener('click',()=>show(selectFinancial(b.dataset.faq)));
-$('faq-ask').addEventListener('click',()=>show(converse($('faq-query').value)));
-$('faq-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();show(converse(e.target.value))}});
-$('faq-clear').addEventListener('click',()=>{lastTopic=null;show(casual(WELCOME));});
+function submit(){const q=$('faq-query').value;show(converse(q),q);}
+for(const b of document.querySelectorAll('[data-faq]'))b.addEventListener('click',()=>show(selectFinancial(b.dataset.faq),b.textContent));
+for(const b of document.querySelectorAll('[data-quick-topic]'))b.addEventListener('click',()=>show(selectFinancial(b.dataset.quickTopic),b.textContent));
+$('faq-ask').addEventListener('click',submit);
+$('faq-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+$('faq-clear').addEventListener('click',()=>{lastTopic=null;history.replaceChildren();show(casual(WELCOME));});
 })();

@@ -1,0 +1,35 @@
+name: PatroAI Financial R05 UX and FIDC qualification
+on:
+  push:
+    branches: [release/patroai-financial-ux-r05-20261228]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Qualify dialogue, privacy and both simulations
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = 33e5f9621c6785441010f1e6a53ffab91a4fb774
+          printf '%s\n' '.github/workflows/patroai-financial-ux-r05.yml' 'financial/assistant.js' 'financial/fidc.js' 'financial/index.html' 'tests/test_financial_ux_r05.cjs' | diff - <(git diff --name-only HEAD^ HEAD | sort)
+          node tests/test_financial_ux_r05.cjs
+      - name: Validate deployment image and static public route
+        run: |
+          set -eu
+          docker build -t patroai-financial-ux-r05:ci .
+          docker run --rm -d --name patroai-financial-ux-r05 -e PORT=8080 -e BACKEND_INTERNAL_URL=http://127.0.0.1:9 -p 127.0.0.1:18080:8080 patroai-financial-ux-r05:ci
+          trap 'docker stop patroai-financial-ux-r05 >/dev/null 2>&1 || true' EXIT
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:18080/healthz && break; sleep 1; done
+          curl -fsS -D /tmp/headers http://127.0.0.1:18080/financial -o /tmp/financial.html
+          cmp financial/index.html /tmp/financial.html
+          grep -qi 'Content-Security-Policy:.*connect-src .none.' /tmp/headers
+          curl -fsS 'http://127.0.0.1:18080/financial/assistant.js?v=R05' | cmp financial/assistant.js -
+          curl -fsS 'http://127.0.0.1:18080/financial/fidc.js?v=R05' | cmp financial/fidc.js -
+          curl -fsS http://127.0.0.1:18080/financial/simulator.js | cmp financial/simulator.js -
+          curl -fsS http://127.0.0.1:18080/ | cmp index.html -
