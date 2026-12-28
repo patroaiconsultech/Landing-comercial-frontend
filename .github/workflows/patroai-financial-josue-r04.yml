@@ -1,0 +1,27 @@
+name: PatroAI Financial Josue R04 qualification
+on:
+  push:
+    branches: [release/patroai-financial-josue-r04-20261228]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate brand, unchanged public policy and dialogue
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = c85f37b233db2d43bf8a9bf85648c21f3e54cf74
+          printf '%s\n' '.github/workflows/patroai-financial-josue-r04.yml' 'financial/assistant.js' 'financial/index.html' 'index.html' 'tests/test_financial_josue_r04.cjs' | diff - <(git diff --name-only HEAD^ HEAD | sort)
+          node tests/test_financial_josue_r04.cjs
+          node - <<'JS'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
+          const before=cp.execFileSync('git',['show','HEAD^:index.html'],{encoding:'utf8',maxBuffer:2*1024*1024});
+          const after=fs.readFileSync('index.html','utf8');
+          assert.equal(before.replace('data-ceo-pt="Assistente financeiro" data-ceo-en="Financial assistant" data-ceo-es="Asistente financiero">Assistente financeiro</a>','data-ceo-pt="Josué · Agente financeiro" data-ceo-en="Josué · Financial agent" data-ceo-es="Josué · Agente financiero">Josué · Agente financeiro</a>'),after);
+          JS

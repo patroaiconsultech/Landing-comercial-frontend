@@ -342,9 +342,9 @@ const PUBLIC_FINANCIAL_OPTIONS = FINANCIAL_CORPUS.intents.map(({ id, question })
 
 // Camada conversacional local R03; conteúdo financeiro R08.2 preservado integralmente.
 const $=id=>document.getElementById(id);
-const WELCOME="Olá! Que bom receber você. Sou o assistente financeiro da PatroAI. Posso apresentar nossas soluções de inteligência financeira ou explicar como apoiamos sua empresa. Como posso ajudar?";
+const WELCOME="Olá! Que bom receber você. Sou Josué, o agente financeiro da PatroAI. Posso apresentar nossas soluções de inteligência financeira ou explicar como apoiamos sua empresa. Como posso ajudar?";
 const REPLIES=Object.freeze({
-  intro:"Sou o assistente financeiro da PatroAI. Posso explicar nossa fintech de originação e estruturação de crédito e a Éfatà 777 Financial Intelligence para instituições. Em qual frente você gostaria de saber mais?",
+  intro:"Sou Josué, o agente financeiro da PatroAI. Posso explicar nossa fintech de originação e estruturação de crédito e a Éfatà 777 Financial Intelligence para instituições. Em qual frente você gostaria de saber mais?",
   thanks:"Por nada! Fico à disposição. Se quiser, podemos falar sobre gestoras, recebíveis, viabilidade, governança ou piloto B2B.",
   bye:"Obrigado pela visita! Volte sempre que quiser conhecer melhor a PatroAI.",
   help:"Claro! Posso explicar como a plataforma funciona, como apoiamos gestoras e securitizadoras, como são analisados crédito, recebíveis e viabilidade, ou como funciona um piloto. Qual desses temas é mais interessante para você?",
@@ -376,7 +376,7 @@ const shortTopics=new Map(Object.entries({
 let lastTopic=null; // apenas o identificador editorial em memória da página, sem guardar mensagens.
 const followups=new Set(["como assim","me explica melhor","pode explicar melhor","pode detalhar","me fale mais sobre isso","mais detalhes","entendi e agora","quero saber mais sobre isso","pode dar mais detalhes"]);
 const nextTopics={overview:"Podemos aprofundar uma das duas frentes: a fintech própria ou a tecnologia B2B para instituições.",fundos:"Podemos detalhar os dossiês de crédito e recebíveis, as trilhas de auditoria ou o piloto supervisionado.",credito:"Podemos falar de garantias, recebíveis ou de como a instituição revisaria a análise.",erp:"Podemos conversar sobre como funciona a avaliação de integração em um piloto B2B.",normas:"Podemos falar de atualização normativa, segurança ou confidencialidade.",piloto:"Podemos falar dos indicadores de resultado ou do que já está disponível para demonstração."};
-function casual(text){return {question:"Assistente financeiro PatroAI",answer:text,source:null};}
+function casual(text){return {question:"Josué | Agente Financeiro da PatroAI",answer:text,source:null};}
 function converse(input){
  if(typeof input!=="string"||input.length>160||/[<>@\r\n]/.test(input)||/\d{3,}(?:[-.\s]\d{2,})|\b\d{5,}\b/.test(input))return casual(REPLIES.sensitive);
  const clean=socialKey(input);
@@ -398,7 +398,7 @@ function converse(input){
 function show(result){
  $('faq-query').value='';
  if(result?.id)lastTopic=result.id;
- $('faq-topic').textContent=result?.question||"Assistente financeiro PatroAI";
+ $('faq-topic').textContent=result?.question||"Josué | Agente Financeiro da PatroAI";
  $('faq-answer').textContent=result?.answer||REPLIES.unknown;
  $('faq-source').textContent=result?.source?'Fonte: corpus institucional PatroAI · seção '+result.source:'';
  $('faq-source').hidden=!result?.source;
