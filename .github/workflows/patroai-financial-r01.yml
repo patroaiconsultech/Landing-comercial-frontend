@@ -1,0 +1,33 @@
+name: PatroAI Financial Intelligence - isolated qualification
+on:
+  push:
+    branches: [release/patroai-financial-intelligence-r01-20261228]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Qualify public links and preserve exact deployed baseline
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = 86e623f92802f10bc2abef6a10fd32c36fb11061
+          printf '%s\n' '.github/workflows/patroai-financial-r01.yml' 'index.html' | diff - <(git diff --name-only HEAD^ HEAD | sort)
+          node - <<'JS'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict'),vm=require('vm'),crypto=require('crypto');
+          const base=cp.execFileSync('git',['show','HEAD^:index.html'],{encoding:'utf8',maxBuffer:2*1024*1024}),s=fs.readFileSync('index.html','utf8');
+          const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+          assert.equal(sha(base),'6cd1168e2c24f3503b14aa0972572c59019fe7fa1e186a992bed09fc2007c9dc');
+          const links=[...s.matchAll(/<a data-financial-link="(nav|hero|efata)"[^\n]*<\/a>/g)];
+          assert.equal(links.length,3);assert.deepEqual(links.map(x=>x[1]),['nav','hero','efata']);
+          for(const [tag] of links){assert.ok(tag.includes('href="https://efata-777-frontend-premium-production.up.railway.app/financial-intelligence?v=R082"'));assert.ok(tag.includes('target="_blank" rel="noopener noreferrer"'));assert.ok(!/onclick|javascript:/.test(tag));}
+          assert.equal(s.replace(/\n[^\n]*data-financial-link="(?:nav|hero|efata)"[^\n]*/g,''),base);
+          let scripts=0;for(const x of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/application\/ld\+json/.test(x[1]))JSON.parse(x[2]);else if(!/\bsrc=/.test(x[1]))new vm.Script(x[2]);scripts++;}
+          console.log('PASS: three links, exact restoration of previous HTML, '+scripts+' scripts/metadata parsed');
+          JS
