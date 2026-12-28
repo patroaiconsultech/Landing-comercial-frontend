@@ -36,4 +36,5 @@ COPY r10-ceoaas-leadership-640.webp /usr/share/nginx/html/r10-ceoaas-leadership-
 COPY robots.txt /usr/share/nginx/html/robots.txt
 COPY sitemap.xml /usr/share/nginx/html/sitemap.xml
 COPY multiplica/index.html /usr/share/nginx/html/multiplica/index.html
+COPY financial/ /usr/share/nginx/html/financial/
 EXPOSE 8080

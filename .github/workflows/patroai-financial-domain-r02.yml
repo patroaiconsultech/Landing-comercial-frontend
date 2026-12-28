@@ -1,0 +1,47 @@
+name: PatroAI Financial domain qualification
+on:
+  push:
+    branches: [release/patroai-financial-domain-r02-20261228]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate preservation and financial assistant
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = 241ce28d38802c42941a1b94ec022b79f03ee943
+          node tests/test_financial_domain_r02.cjs
+          node - <<'JS'
+          const fs=require('fs'),cp=require('child_process'),assert=require('assert/strict');
+          const old=cp.execFileSync('git',['show','HEAD^:index.html'],{encoding:'utf8',maxBuffer:2*1024*1024});
+          const now=fs.readFileSync('index.html','utf8');
+          const target='https://efata-777-frontend-premium-production.up.railway.app/financial-intelligence?v=R082';
+          assert.equal(old.replaceAll(target+'" target="_blank" rel="noopener noreferrer"','/financial"'),now);
+          assert.equal((now.match(/data-financial-link="[^"]+"[^\n]*href="\/financial"/g)||[]).length,3);
+          const orig=cp.execFileSync('git',['show','HEAD^:Dockerfile'],{encoding:'utf8'});
+          assert.equal(orig.replace('EXPOSE 8080','COPY financial/ /usr/share/nginx/html/financial/\nEXPOSE 8080'),fs.readFileSync('Dockerfile','utf8'));
+          console.log('PASS: prior site unchanged except three approved navigation links and static financial folder');
+          JS
+      - name: Build and verify exact routes
+        run: |
+          set -eu
+          docker build -t patroai-domain-r02:ci .
+          docker run --rm -d --name patroai-domain-r02 -e PORT=8080 -e BACKEND_INTERNAL_URL=http://127.0.0.1:9 -p 127.0.0.1:18080:8080 patroai-domain-r02:ci
+          trap 'docker stop patroai-domain-r02 >/dev/null 2>&1 || true' EXIT
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:18080/healthz && break; sleep 1; done
+          curl -fsS -D /tmp/headers http://127.0.0.1:18080/financial -o /tmp/financial.html
+          cmp financial/index.html /tmp/financial.html
+          grep -qi 'Content-Security-Policy:.*connect-src .none.' /tmp/headers
+          curl -fsS http://127.0.0.1:18080/financial/assistant.js | cmp financial/assistant.js -
+          curl -fsS http://127.0.0.1:18080/financial/simulator.js | cmp financial/simulator.js -
+          curl -fsS http://127.0.0.1:18080/financial/logo.png | cmp financial/logo.png -
+          curl -fsS http://127.0.0.1:18080/financial/render.webp | cmp financial/render.webp -
+          curl -fsS http://127.0.0.1:18080/ | cmp index.html -
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/financial/not-found)" = 404
