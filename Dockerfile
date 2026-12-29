@@ -2,6 +2,8 @@ FROM nginx:stable-alpine
 COPY index.html /usr/share/nginx/html/index.html
 COPY hero-executivo-patroai.jpg /usr/share/nginx/html/hero-executivo-patroai.jpg
 COPY patroai-hero-humano-ia.jpg /usr/share/nginx/html/patroai-hero-humano-ia.jpg
+COPY patroai-parceiros7.webp /usr/share/nginx/html/patroai-parceiros7.webp
+COPY patroai-parceiros7-640.webp /usr/share/nginx/html/patroai-parceiros7-640.webp
 COPY retrato-fundador-patroai.jpg /usr/share/nginx/html/retrato-fundador-patroai.jpg
 COPY patroai-inteligencia-negocios.webp /usr/share/nginx/html/patroai-inteligencia-negocios.webp
 COPY patroai-intro.mp4 /usr/share/nginx/html/patroai-intro.mp4
